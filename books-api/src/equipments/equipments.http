@@ -1,0 +1,88 @@
+@host = http://localhost:3000/v1
+
+### 1. รายการหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+GET {{host}}/equipments?page=1&limit=3
+
+### 2. กรองสองเงื่อนไขพร้อมกัน type + status ต้องได้ 200
+GET {{host}}/equipments?type=camera&status=available
+
+### 3. ค้นหาจากชื่อ (ไม่แยกตัวพิมพ์ใหญ่เล็ก) ต้องได้ 200
+GET {{host}}/equipments/search?q=canon
+
+### 4. อ่านรายตัว ต้องได้ 200
+GET {{host}}/equipments/3
+
+### 5. สร้างรายการใหม่ ต้องได้ 201 และ id = 11
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Sony A7 IV",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 500,
+  "year": 2565
+}
+
+### 6. แก้บางเขตข้อมูล (PATCH) ต้องได้ 200
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "status": "borrowed" }
+
+### 7. ลบรายการที่ 11 ต้องได้ 204 และไม่มี body
+DELETE {{host}}/equipments/11
+
+### 8. ผิดตั้งใจ: type ไม่อยู่ในรายการ ต้องได้ 400
+GET {{host}}/equipments?type=tablet
+
+### 9. ผิดตั้งใจ: status ไม่อยู่ในรายการ ต้องได้ 400
+GET {{host}}/equipments?status=lost
+
+### 10. ผิดตั้งใจ: limit เกินเพดาน 50 ต้องได้ 400
+GET {{host}}/equipments?limit=100
+
+### 11. ผิดตั้งใจ: page = 0 ต้องได้ 400
+GET {{host}}/equipments?page=0
+
+### 12. ผิดตั้งใจ: id ไม่ใช่ตัวเลข ต้องได้ 400
+GET {{host}}/equipments/abc
+
+### 13. ผิดตั้งใจ: pricePerDay เกินช่วง 0-5000 ต้องได้ 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Test Laptop",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 99999,
+  "year": 2565
+}
+
+### 14. ผิดตั้งใจ: year นอกช่วง 2550-2569 ต้องได้ 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Old Projector",
+  "type": "projector",
+  "status": "repair",
+  "pricePerDay": 100,
+  "year": 2000
+}
+
+### 15. ผิดตั้งใจ: PATCH ด้วยค่า status ผิด ต้องได้ 400
+PATCH {{host}}/equipments/3
+Content-Type: application/json
+
+{ "status": "broken" }
+
+### 16. ค้นหาโดยไม่ใส่ q ต้องได้ 400
+GET {{host}}/equipments/search
+
+### 17. ไม่พบรายการ ต้องได้ 404
+GET {{host}}/equipments/99
+
+### 18. ไม่ใส่ /v1 ต้องได้ 404
+GET http://localhost:3000/equipments/3
