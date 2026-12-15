@@ -1,18 +1,18 @@
 @host = http://localhost:3000/v1
 
-### 1. รายการหน้าแรก หน้าละ 3 รายการ ต้องได้ 200
+### 1. รายการหน้าแรกหน้าละ 3 รายการได้ 200
 GET {{host}}/equipments?page=1&limit=3
 
-### 2. กรองสองเงื่อนไขพร้อมกัน type + status ต้องได้ 200
+### 2. กรองสองเงื่อนไขพร้อมกัน type + status ได้ 200
 GET {{host}}/equipments?type=camera&status=available
 
-### 3. ค้นหาจากชื่อ (ไม่แยกตัวพิมพ์ใหญ่เล็ก) ต้องได้ 200
+### 3. ค้นหาจากชื่อไม่แยกตัวพิมพ์ใหญ่เล็ก ได้ 200
 GET {{host}}/equipments/search?q=canon
 
-### 4. อ่านรายตัว ต้องได้ 200
+### 4. อ่านรายตัว ได้ 200
 GET {{host}}/equipments/3
 
-### 5. สร้างรายการใหม่ ต้องได้ 201 และ id = 11
+### 5. สร้างรายการใหม่ ได้ 201 และ id = 11
 POST {{host}}/equipments
 Content-Type: application/json
 
@@ -24,31 +24,31 @@ Content-Type: application/json
   "year": 2565
 }
 
-### 6. แก้บางเขตข้อมูล (PATCH) ต้องได้ 200
+### 6. แก้บางเขตข้อมูล PATCH ได้ 200
 PATCH {{host}}/equipments/3
 Content-Type: application/json
 
 { "status": "borrowed" }
 
-### 7. ลบรายการที่ 11 ต้องได้ 204 และไม่มี body
+### 7. ลบรายการที่ 11 ได้ 204 และไม่มี body
 DELETE {{host}}/equipments/11
 
-### 8. ผิดตั้งใจ: type ไม่อยู่ในรายการ ต้องได้ 400
+### 8. ผิดตั้งใจ: type ไม่อยู่ในรายการ ได้ 400
 GET {{host}}/equipments?type=tablet
 
-### 9. ผิดตั้งใจ: status ไม่อยู่ในรายการ ต้องได้ 400
+### 9. ผิดตั้งใจ: status ไม่อยู่ในรายการ ได้ 400
 GET {{host}}/equipments?status=lost
 
-### 10. ผิดตั้งใจ: limit เกินเพดาน 50 ต้องได้ 400
+### 10. ผิดตั้งใจ: limit เกินเพดาน 50 ได้ 400
 GET {{host}}/equipments?limit=100
 
-### 11. ผิดตั้งใจ: page = 0 ต้องได้ 400
+### 11. ผิดตั้งใจ: page = 0 ได้ 400
 GET {{host}}/equipments?page=0
 
-### 12. ผิดตั้งใจ: id ไม่ใช่ตัวเลข ต้องได้ 400
+### 12. ผิดตั้งใจ: id ไม่ใช่ตัวเลข ได้ 400
 GET {{host}}/equipments/abc
 
-### 13. ผิดตั้งใจ: pricePerDay เกินช่วง 0-5000 ต้องได้ 400
+### 13. ผิดตั้งใจ: pricePerDay เกินช่วง 0-5000 ได้ 400
 POST {{host}}/equipments
 Content-Type: application/json
 
