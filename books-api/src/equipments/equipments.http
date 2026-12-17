@@ -1,88 +1,92 @@
 @host = http://localhost:3000/v1
 
-### 1. รายการหน้าแรกหน้าละ 3 รายการได้ 200
+### 1. GET all
+GET {{host}}/equipments
+
+### 2. GET page & limit
 GET {{host}}/equipments?page=1&limit=3
 
-### 2. กรองสองเงื่อนไขพร้อมกัน type + status ได้ 200
-GET {{host}}/equipments?type=camera&status=available
+### 3. GET search
+GET {{host}}/equipments/search?q=test
 
-### 3. ค้นหาจากชื่อไม่แยกตัวพิมพ์ใหญ่เล็ก ได้ 200
-GET {{host}}/equipments/search?q=canon
+### 4. GET by id
+GET {{host}}/equipments/1
 
-### 4. อ่านรายตัว ได้ 200
-GET {{host}}/equipments/3
-
-### 5. สร้างรายการใหม่ ได้ 201 และ id = 11
+### 5. POST valid
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Sony A7 IV",
-  "type": "camera",
+  "name": "test item",
+  "category": "camera",
   "status": "available",
   "pricePerDay": 500,
-  "year": 2565
+  "year": 2567
 }
 
-### 6. แก้บางเขตข้อมูล PATCH ได้ 200
-PATCH {{host}}/equipments/3
+### 6. PATCH valid
+PATCH {{host}}/equipments/1
 Content-Type: application/json
 
-{ "status": "borrowed" }
+{
+  "pricePerDay": 300
+}
 
-### 7. ลบรายการที่ 11 ได้ 204 และไม่มี body
-DELETE {{host}}/equipments/11
+### 7. DELETE valid
+DELETE {{host}}/equipments/1
 
-### 8. ผิดตั้งใจ: type ไม่อยู่ในรายการ ได้ 400
-GET {{host}}/equipments?type=tablet
-
-### 9. ผิดตั้งใจ: status ไม่อยู่ในรายการ ได้ 400
-GET {{host}}/equipments?status=lost
-
-### 10. ผิดตั้งใจ: limit เกินเพดาน 50 ได้ 400
+### ERR 1: limit > 50
 GET {{host}}/equipments?limit=100
 
-### 11. ผิดตั้งใจ: page = 0 ได้ 400
-GET {{host}}/equipments?page=0
-
-### 12. ผิดตั้งใจ: id ไม่ใช่ตัวเลข ได้ 400
+### ERR 2: id not number
 GET {{host}}/equipments/abc
 
-### 13. ผิดตั้งใจ: pricePerDay เกินช่วง 0-5000 ได้ 400
+### ERR 3: pricePerDay negative
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Test Laptop",
-  "type": "laptop",
+  "name": "negative price",
+  "category": "camera",
   "status": "available",
-  "pricePerDay": 99999,
-  "year": 2565
+  "pricePerDay": -5,
+  "year": 2567
 }
 
-### 14. ผิดตั้งใจ: year นอกช่วง 2550-2569 ต้องได้ 400
+### ERR 4: year out of range
 POST {{host}}/equipments
 Content-Type: application/json
 
 {
-  "name": "Old Projector",
-  "type": "projector",
-  "status": "repair",
-  "pricePerDay": 100,
-  "year": 2000
+  "name": "old year",
+  "category": "camera",
+  "status": "available",
+  "pricePerDay": 200,
+  "year": 2500
 }
 
-### 15. ผิดตั้งใจ: PATCH ด้วยค่า status ผิด ต้องได้ 400
-PATCH {{host}}/equipments/3
+### ERR 5: repair with non-zero pricePerDay
+POST {{host}}/equipments
 Content-Type: application/json
 
-{ "status": "broken" }
+{
+  "name": "repair item",
+  "category": "projector",
+  "status": "repair",
+  "pricePerDay": 200,
+  "year": 2566
+}
 
-### 16. ค้นหาโดยไม่ใส่ q ต้องได้ 400
-GET {{host}}/equipments/search
+### ERR 6: PATCH empty body
+PATCH {{host}}/equipments/1
+Content-Type: application/json
 
-### 17. ไม่พบรายการ ต้องได้ 404
-GET {{host}}/equipments/99
+{}
 
-### 18. ไม่ใส่ /v1 ต้องได้ 404
-GET http://localhost:3000/equipments/3
+### ERR 7: PATCH extra field id
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "id": 99
+}
